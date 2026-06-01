@@ -1,98 +1,334 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const timesDaCopa = [
+  'Alemanha',
+  'Africa do Sul',
+  'Argelia',
+  'Arabia Saudita',
+  'Argentina',
+  'Australia',
+  'Austria',
+  'Belgica',
+  'Bosnia e Herzegovina',
+  'Brasil',
+  'Cabo Verde',
+  'Canada',
+  'Colombia',
+  'Coreia do Sul',
+  'Costa do Marfim',
+  'Croacia',
+  'Curacao',
+  'Egito',
+  'Equador',
+  'Escocia',
+  'Espanha',
+  'Estados Unidos',
+  'Franca',
+  'Gana',
+  'Haiti',
+  'Holanda',
+  'Inglaterra',
+  'Ira',
+  'Iraque',
+  'Japao',
+  'Jordania',
+  'Marrocos',
+  'Mexico',
+  'Noruega',
+  'Nova Zelandia',
+  'Panama',
+  'Paraguai',
+  'Portugal',
+  'Qatar',
+  'RD Congo',
+  'Republica Tcheca',
+  'Senegal',
+  'Suecia',
+  'Suica',
+  'Tunisia',
+  'Turquia',
+  'Uruguai',
+  'Uzbequistao',
+];
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const [nome, setNome] = useState('');
+  const [timeEscolhido, setTimeEscolhido] = useState('');
+  const [modalAberto, setModalAberto] = useState(false);
+  const [mensagem, setMensagem] = useState('');
+  function enviarPalpite() {
+    if (!nome.trim() || !timeEscolhido) {
+      setMensagem('Preencha seu nome e escolha uma selecao.');
+      return;
+    }
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    setMensagem(`Palpite enviado! ${nome.trim()} escolheu ${timeEscolhido}.`);
+  }
+
+  function escolherTime(time: string) {
+    setTimeEscolhido(time);
+    setModalAberto(false);
+    setMensagem('');
+  }
+
+  return (
+    <KeyboardAvoidingView
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      style={styles.container}>
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.header}>
+          <Text style={styles.title}>Palpite da Copa do Mundo</Text>
+          <Text style={styles.subtitle}>Quem voce acha que vai levantar a taça?</Text>
+        </View>
+
+        {mensagem ? <Text style={styles.topMessage}>{mensagem}</Text> : null}
+
+        <Image
+          source={require('../../assets/images/copa26.png')}
+          style={styles.trophyImage}
+          contentFit="contain"
+        />
+
+        <View style={styles.form}>
+          <TextInput
+            style={styles.input}
+            placeholder="Digite seu nome"
+            placeholderTextColor="#737373"
+            value={nome}
+            onChangeText={setNome}
+          />
+
+          <Pressable style={styles.select} onPress={() => setModalAberto(true)}>
+            <Text style={timeEscolhido ? styles.selectText : styles.selectPlaceholder}>
+              {timeEscolhido || 'Escolha a selecao campea'}
+            </Text>
+            <Text style={styles.selectArrow}>⌄</Text>
+          </Pressable>
+
+          <Pressable style={styles.button} onPress={enviarPalpite}>
+            <Text style={styles.buttonText}>Enviar</Text>
+          </Pressable>
+        </View>
+
+        <Modal visible={modalAberto} animationType="slide" transparent>
+          <View style={styles.modalOverlay}>
+            <View style={styles.modalContent}>
+              <View style={styles.modalHeader}>
+                <Text style={styles.modalTitle}>Selecione o campeao</Text>
+                <Pressable style={styles.closeButton} onPress={() => setModalAberto(false)}>
+                  <Text style={styles.closeButtonText}>X</Text>
+                </Pressable>
+              </View>
+
+              <ScrollView contentContainerStyle={styles.teamList}>
+                {timesDaCopa.map((time) => (
+                  <Pressable
+                    key={time}
+                    style={[
+                      styles.teamOption,
+                      timeEscolhido === time && styles.teamOptionSelected,
+                    ]}
+                    onPress={() => escolherTime(time)}>
+                    <Text
+                      style={[
+                        styles.teamOptionText,
+                        timeEscolhido === time && styles.teamOptionTextSelected,
+                      ]}>
+                      {time}
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          </View>
+        </Modal>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  content: {
+    flexGrow: 1,
+    padding: 24,
+    paddingTop: 64,
+  },
+  header: {
+    marginBottom: 24,
+  },
+  title: {
+    color: '#102C24',
+    fontSize: 30,
+    fontWeight: '800',
+    lineHeight: 36,
+  },
+  subtitle: {
+    color: '#3D3D3D',
+    fontSize: 16,
+    lineHeight: 22,
+    marginTop: 8,
+  },
+  trophyImage: {
+    width: '100%',
+    height: 300,
+    marginBottom: 24,
+  },
+  trophyFallback: {
     alignItems: 'center',
-    gap: 8,
+    backgroundColor: '#123F33',
+    borderColor: '#D4AF37',
+    borderWidth: 2,
+    flex: 1,
+    justifyContent: 'center',
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  trophyIcon: {
+    fontSize: 86,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  trophyText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: '800',
+    marginTop: 10,
+  },
+  form: {
+    gap: 14,
+  },
+  input: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#D4AF37',
+    borderRadius: 8,
+    borderWidth: 2,
+    color: '#1D1D1D',
+    fontSize: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+  },
+  select: {
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#D4AF37',
+    borderRadius: 8,
+    borderWidth: 2,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    minHeight: 56,
+    paddingHorizontal: 16,
+  },
+  selectText: {
+    color: '#1D1D1D',
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  selectPlaceholder: {
+    color: '#737373',
+    flex: 1,
+    fontSize: 16,
+  },
+  selectArrow: {
+    color: '#102C24',
+    fontSize: 24,
+    fontWeight: '800',
+  },
+  button: {
+    alignItems: 'center',
+    backgroundColor: '#D4AF37',
+    borderRadius: 8,
+    paddingVertical: 16,
+  },
+  buttonText: {
+    color: '#102C24',
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  topMessage: {
+    backgroundColor: '#FFFFFF',
+    borderColor: '#D4AF37',
+    borderRadius: 8,
+    borderWidth: 2,
+    color: '#102C24',
+    fontSize: 17,
+    fontWeight: '700',
+    marginBottom: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    textAlign: 'center',
+  },
+  modalOverlay: {
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  modalContent: {
+    backgroundColor: '#FFFFFF',
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+    maxHeight: '82%',
+    padding: 18,
+  },
+  modalHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 14,
+  },
+  modalTitle: {
+    color: '#102C24',
+    fontSize: 20,
+    fontWeight: '800',
+  },
+  closeButton: {
+    alignItems: 'center',
+    backgroundColor: '#102C24',
+    borderRadius: 8,
+    height: 38,
+    justifyContent: 'center',
+    width: 38,
+  },
+  closeButtonText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  teamList: {
+    gap: 10,
+    paddingBottom: 18,
+  },
+  teamOption: {
+    backgroundColor: '#F4F4F4',
+    borderColor: '#E1E1E1',
+    borderRadius: 8,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+  },
+  teamOptionSelected: {
+    backgroundColor: '#D4AF37',
+    borderColor: '#102C24',
+  },
+  teamOptionText: {
+    color: '#1D1D1D',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  teamOptionTextSelected: {
+    color: '#102C24',
+    fontWeight: '800',
   },
 });
